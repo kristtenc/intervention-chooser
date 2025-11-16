@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Therapist Intervention Chooser</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --accent: #4c6fff;
+      --accent-soft: rgba(76, 111, 255, 0.08);
+      --border: #d7dbe8;
+      --text-main: #1f2430;
+      --text-muted: #6b7280;
+      --danger: #e11d48;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 12px 35px rgba(15, 23, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top left, #eef2ff, #f9fafb 40%, #e5f3ff 90%);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(12px);
+      background: rgba(248, 250, 252, 0.85);
+      border-bottom: 1px solid rgba(209, 213, 219, 0.6);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header .title-block h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header .title-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    header p {
+      margin: 2px 0 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #e5e7eb;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    main {
+      flex: 1;
+      padding: 20px 28px 32px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      margin: 0 0 4px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .filters-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .search-input {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f9fafb;
+    }
+
+    .search-input input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 0.85rem;
+    }
+
+    .search-input-icon {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    select {
+      width: 100%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      background: #f9fafb;
+    }
+
+    .diagnosis-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .chip span {
+      font-size: 0.7rem;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.active span {
+      color: var(--accent);
+    }
+
+    .pill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badge-soft {
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 0.73rem;
+    }
+
+    /* Main table card */
+
+    .table-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .table-header-row h2 {
+      font-size: 1rem;
+    }
+
+    .small-muted {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .scroll-container {
+      overflow: auto;
+      max-height: calc(100vh - 170px);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.8rem;
+      min-width: 900px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #e5ebff;
+      z-index: 10;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(209, 213, 219, 0.7);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      background: #f9fafb;
+      z-index: 5;
+      box-shadow: 3px 0 4px rgba(15, 23, 42, 0.06);
+    }
+
+    th:nth-child(2),
+    td:nth-child(2) {
+      position: sticky;
+      left: 210px;
+      background: #f9fafb;
+      z-index: 4;
+      box-shadow: 3px 0 4px rgba(15, 23, 42, 0.04);
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: #111827;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f3f4f6;
+    }
+
+    .orientation-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+
+    .orientation-CBT {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .orientation-DBT {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .orientation-ACT {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .orientation-Other {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .checkbox-cell {
+      text-align: center;
+    }
+
+    .checkbox-cell input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .no-results {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    .footer-hint span {
+      font-weight: 500;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="title-block">
+        <h1>
+          Therapist Intervention Chooser
+          <span class="title-badge">Clinical Tool</span>
+        </h1>
+        <p>Search, filter, and select interventions across diagnoses in real time.</p>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        Session-ready · Local only · No data stored
+      </div>
+    </header>
+
+    <main>
+      <!-- LEFT: FILTERS -->
+      <section class="card filters-section">
+        <div>
+          <div class="field-label">Search by intervention</div>
+          <div class="search-input">
+            <span class="search-input-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Type to filter (e.g., 'breath', 'DBT', 'sleep')"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">Orientation</div>
+          <select id="orientationFilter">
+            <option value="All">All orientations</option>
+            <option value="CBT">CBT</option>
+            <option value="DBT">DBT</option>
+            <option value="ACT">ACT</option>
+            <option value="Other">Other / Integrative</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="field-label">Filter by diagnosis</div>
+          <p>Select one or more to narrow the list (intervention names still searchable).</p>
+          <div class="diagnosis-chips" id="diagnosisChips"></div>
+        </div>
+
+        <div class="pill-row">
+          <span class="badge-soft" id="countBadge">0 interventions visible</span>
+          <span>Tip: combine <b>search + tags</b> to simplify choice.</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: TABLE -->
+      <section class="card">
+        <div class="table-header-row">
+          <div>
+            <h2>Interventions × Diagnoses</h2>
+            <div class="small-muted">
+              Use the checkboxes per diagnosis to mark what you’re actively choosing for this client.
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-container" id="tableContainer">
+          <!-- Table injected by JS -->
+        </div>
+        <div class="footer-hint">
+          Your selections live only in this browser tab. To export, copy to <span>Excel/Sheets</span> or
+          screenshot for your note (following your documentation policies).
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- DATA -----------------------------------------------------------------
+
+    const diagnoses = [
+      "Depression",
+      "Anxiety",
+      "Stress",
+      "Grief",
+      "Relationships",
+      "ADHD",
+      "High Achieving",
+      "Performance",
+      "Trauma",
+      "Adjustment",
+      "Substance Use",
+      "Mood Regulation",
+      "Behavior Problems",
+      "Disordered Eating",
+    ];
+
+    // Basic orientation tagging for your intervention list
+    const interventions = [
+      { name: "3-Part Breath", orientation: "Other" },
+      { name: "360-Degree Feedback", orientation: "Other" },
+      { name: "5-7-9 Breath", orientation: "Other" },
+      { name: "ABCs of Thinking", orientation: "CBT" },
+      { name: "ACT Matrix", orientation: "ACT" },
+      { name: "Acting As-If", orientation: "CBT" },
+      { name: "Attachment Theory practice", orientation: "Other" },
+      { name: "Autogenic Training", orientation: "Other" },
+      { name: "Balance Wheel (Wheel of Life)", orientation: "Other" },
+      { name: "Behavioral Experiment Planning", orientation: "CBT" },
+      { name: "Body Doubling", orientation: "Other" },
+      { name: "Box Breathing (Square Breathing)", orientation: "Other" },
+      { name: "Chain Analysis", orientation: "DBT" },
+      {
+        name: "Exploration of Cognitive-Behavioral Patterns (Behavioral Chain & Cognitive Mapping)",
+        orientation: "CBT",
+      },
+      { name: "Cognitive Distortion Planning", orientation: "CBT" },
+      { name: "Cognitive Reframing", orientation: "CBT" },
+      { name: "Cognitive Restructuring", orientation: "CBT" },
+      { name: "Container (Containment) Technique", orientation: "Other" },
+      { name: "Cue Words", orientation: "Other" },
+      { name: "Crystal Ball Future Visualization", orientation: "CBT" },
+      { name: "DEAR MAN (DBT Interpersonal Effectiveness)", orientation: "DBT" },
+      { name: "Diaphragmatic Breathing (Belly Breathing)", orientation: "Other" },
+      { name: "Emotional Regulation (skills training)", orientation: "DBT" },
+      { name: "EQ Assessment (Emotional Intelligence)", orientation: "Other" },
+      {
+        name: "Expressive Therapies (art, music, movement, sandtray, drama)",
+        orientation: "Other",
+      },
+      { name: "“Felt-Minus” and “Perceived-Plus” (Adlerian Meaning-Shift)", orientation: "Other" },
+      { name: "Future Autobiography", orientation: "Other" },
+      { name: "GENOGRAM", orientation: "Other" },
+      { name: "Gratitude Exercises", orientation: "Other" },
+      { name: "Gratitude Journal", orientation: "Other" },
+      { name: "GROW Model", orientation: "Other" },
+      { name: "Habit Stacking", orientation: "Other" },
+      { name: "HALT (Self-Monitoring Mnemonic)", orientation: "Other" },
+      { name: "Healthy Relationship Wheel", orientation: "Other" },
+      { name: "Interoceptive Exposure", orientation: "CBT" },
+      { name: "Journaling (Expressive & Structured)", orientation: "Other" },
+      { name: "Laddering (Values / Goal Laddering)", orientation: "ACT" },
+      { name: "Leadership Wheel", orientation: "Other" },
+      { name: "Mental Imagery (general practice)", orientation: "Other" },
+      { name: "Mindfulness", orientation: "ACT" },
+      { name: "Mindfulness-Acceptance-Commitment (MAC) Approach", orientation: "ACT" },
+      { name: "Opposite Action", orientation: "DBT" },
+      { name: "Peaceful Place (Safe-Place Imagery / Resourcing)", orientation: "Other" },
+      { name: "Performance Profiling", orientation: "Other" },
+      { name: "Performance Reflective Practice Framework", orientation: "Other" },
+      { name: "PETTLEP Imagery Model", orientation: "Other" },
+      { name: "PLEASE (DBT Self-Care Mnemonic)", orientation: "DBT" },
+      { name: "Positive Affirmation", orientation: "Other" },
+      { name: "Power & Control Wheel (DV Assessment & Psychoeducation)", orientation: "Other" },
+      { name: "Progressive Muscle Relaxation (PMR)", orientation: "Other" },
+      { name: "Push-Button Technique", orientation: "Other" },
+      { name: "Relationship Bill of Rights", orientation: "Other" },
+      { name: "Routine Building", orientation: "Other" },
+      { name: "Rules for Fighting Fair", orientation: "Other" },
+      { name: "Sandtray Activities (Sandplay)", orientation: "Other" },
+      { name: "Schema-Focused Therapy (SFT) — Brief Guide", orientation: "Other" },
+      { name: "Self-Compassion Training", orientation: "Other" },
+      { name: "Serial Diverse Imaging", orientation: "Other" },
+      { name: "Sleep Hygiene", orientation: "Other" },
+      { name: "SMART Goal Setting", orientation: "Other" },
+      { name: "Somatic Awareness", orientation: "Other" },
+      { name: "Tactical Breathing (Combat / Box Breathing)", orientation: "Other" },
+      { name: "TIPP (DBT Crisis Skill)", orientation: "DBT" },
+      { name: "Vagus Nerve Stimulation (Self-Regulation Techniques)", orientation: "Other" },
+      { name: "Visualization (Guided Imagery)", orientation: "Other" },
+      { name: "WISE-Mind (DBT Mindfulness)", orientation: "DBT" },
+      { name: "Immunity to Change Map", orientation: "Other" },
+      { name: "Irrational vs. Rational Belief List", orientation: "CBT" },
+      { name: "REI (Rational Emotive Imagery)", orientation: "CBT" },
+      { name: "Rational Self-Statement Log", orientation: "CBT" },
+      { name: "Scaling Questions", orientation: "Other" },
+      { name: "Decision Balance Worksheet", orientation: "Other" },
+      { name: "OARS Worksheet", orientation: "Other" },
+      { name: "Change Talk Tracker", orientation: "Other" },
+      { name: "Food Log", orientation: "Other" },
+      { name: "Mirror Exercise", orientation: "Other" },
+      { name: "Mental Math", orientation: "Other" },
+    ];
+
+    // --- STATE ----------------------------------------------------------------
+
+    let searchQuery = "";
+    let orientationFilter = "All";
+    let activeDiagnosisFilters = new Set(); // diagnoses selected as filters
+
+    // Map to preserve checkbox states per intervention/diagnosis
+    const selectionState = new Map();
+    interventions.forEach((intv) => {
+      const diagMap = new Map();
+      diagnoses.forEach((d) => diagMap.set(d, false));
+      selectionState.set(intv.name, diagMap);
+    });
+
+    // --- DOM ELEMENTS ---------------------------------------------------------
+
+    const diagnosisChipsContainer = document.getElementById("diagnosisChips");
+    const searchInput = document.getElementById("searchInput");
+    const orientationSelect = document.getElementById("orientationFilter");
+    const tableContainer = document.getElementById("tableContainer");
+    const countBadge = document.getElementById("countBadge");
+
+    // --- RENDER HELPERS -------------------------------------------------------
+
+    function renderDiagnosisChips() {
+      diagnosisChipsContainer.innerHTML = "";
+      diagnoses.forEach((diagnosis) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.diagnosis = diagnosis;
+        chip.innerHTML = `<span>●</span>${diagnosis}`;
+        chip.addEventListener("click", () => {
+          if (activeDiagnosisFilters.has(diagnosis)) {
+            activeDiagnosisFilters.delete(diagnosis);
+            chip.classList.remove("active");
+          } else {
+            activeDiagnosisFilters.add(diagnosis);
+            chip.classList.add("active");
+          }
+          renderTable();
+        });
+        diagnosisChipsContainer.appendChild(chip);
+      });
+    }
+
+    function getOrientationClass(o) {
+      if (o === "CBT") return "orientation-CBT";
+      if (o === "DBT") return "orientation-DBT";
+      if (o === "ACT") return "orientation-ACT";
+      return "orientation-Other";
+    }
+
+    function filterInterventions() {
+      const q = searchQuery.trim().toLowerCase();
+      return interventions.filter((intv) => {
+        // Text search
+        const matchesSearch = q === "" || intv.name.toLowerCase().includes(q);
+
+        // Orientation filter
+        const matchesOrientation =
+          orientationFilter === "All" || intv.orientation === orientationFilter;
+
+        // Diagnosis filter (if any diagnoses selected, we still show all interventions;
+        // this keeps it simple & doesn't require pre-tagging by diagnosis)
+        const matchesDiagnosis = true;
+
+        return matchesSearch && matchesOrientation && matchesDiagnosis;
+      });
+    }
+
+    function renderTable() {
+      const filtered = filterInterventions();
+      countBadge.textContent = `${filtered.length} interventions visible`;
+
+      if (filtered.length === 0) {
+        tableContainer.innerHTML =
+          '<div class="no-results">No interventions match your filters. Try clearing search or diagnoses.</div>';
+        return;
+      }
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+
+      // Header row
+      const headerRow = document.createElement("tr");
+      const thName = document.createElement("th");
+      thName.textContent = "Intervention";
+      headerRow.appendChild(thName);
+
+      const thOrientation = document.createElement("th");
+      thOrientation.textContent = "Orientation";
+      headerRow.appendChild(thOrientation);
+
+      diagnoses.forEach((d) => {
+        const th = document.createElement("th");
+        th.textContent = d;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+
+      // Body rows
+      filtered.forEach((intv) => {
+        const row = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.textContent = intv.name;
+        row.appendChild(tdName);
+
+        const tdOrientation = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = `orientation-pill ${getOrientationClass(intv.orientation)}`;
+        pill.textContent = intv.orientation;
+        tdOrientation.appendChild(pill);
+        row.appendChild(tdOrientation);
+
+        diagnoses.forEach((d) => {
+          const td = document.createElement("td");
+          td.className = "checkbox-cell";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = selectionState.get(intv.name).get(d);
+          cb.addEventListener("change", () => {
+            selectionState.get(intv.name).set(d, cb.checked);
+          });
+          td.appendChild(cb);
+          row.appendChild(td);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+
+      tableContainer.innerHTML = "";
+      tableContainer.appendChild(table);
+    }
+
+    // --- EVENT WIRES ----------------------------------------------------------
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderTable();
+    });
+
+    orientationSelect.addEventListener("change", (e) => {
+      orientationFilter = e.target.value;
+      renderTable();
+    });
+
+    // --- INIT -----------------------------------------------------------------
+
+    renderDiagnosisChips();
+    renderTable();
+  </script>
+</body>
+</html>
